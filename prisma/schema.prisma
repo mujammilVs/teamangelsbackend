@@ -1,0 +1,91 @@
+generator client {
+    provider = "prisma-client-js"
+      seed = "node prisma/seed.js"
+
+} 
+datasource db {
+    provider = "postgresql"
+    url = env("DATABASE_URL")
+}
+
+
+model User {
+  id         Int          @id @default(autoincrement())
+  name       String
+  role       Role      @default(User)
+  email      String       @unique
+  password   String
+  otp        String?
+  otpExpiry  DateTime?
+  token String?
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+ donations Donation[]      // relation to donation
+ 
+}
+enum Role {
+  User
+  Admin
+}
+
+
+
+
+
+
+model Donation {
+  id               Int    @id @default(autoincrement())
+  amount           Float
+  currency         String   @default("INR")
+  category         String
+  donorName        String
+  donorEmail       String
+  donorPhone       String
+  message          String?
+  pancard          String?
+  paymentStatus    String   @default("PENDING")
+  razorpayPaymentId String?
+  razorpayOrderId  String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  // Relationship to user
+  user             User     @relation(fields: [userId], references: [id])
+  userId           Int 
+
+  // Relation to receipt
+  receipt   Receipt?
+}
+
+
+
+model Receipt {
+  id          Int       @id @default(autoincrement())
+  receiptNo   Int
+  receiptCode String    @unique
+  createdAt   DateTime  @default(now())
+
+  // Relation to donation
+  donationId  Int       @unique
+  donation    Donation  @relation(fields: [donationId], references: [id])
+}
+
+
+
+
+
+
+model ContactForm {
+  id         Int      @id @default(autoincrement())
+  firstName  String
+  lastName   String
+  email      String   @unique
+  phoneNumber String?
+  message    String?
+  createdAt  DateTime @default(now())
+}
+
+
+
+
+
